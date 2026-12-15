@@ -1,0 +1,30 @@
+@startuml
+
+title Ferretería - Estados de un Producto
+
+[*] --> SinAnalisis : Producto registrado
+
+state "Sin análisis" as SinAnalisis
+state "Sin alerta" as SinAlerta
+state "En alerta" as EnAlerta
+state "Umbral no configurado" as SinUmbral
+
+SinAnalisis --> SinUmbral : dias_max_sin_venta = NULL
+
+SinAnalisis --> SinAlerta : dias_sin_venta <= dias_max_sin_venta
+
+SinAnalisis --> EnAlerta : dias_sin_venta > dias_max_sin_venta
+
+SinAlerta --> EnAlerta : dias_sin_venta > dias_max_sin_venta
+
+EnAlerta --> SinAlerta : dias_sin_venta <= dias_max_sin_venta
+
+SinUmbral --> SinAlerta : Configurar umbral\n[ dias_sin_venta <= umbral ]
+
+SinUmbral --> EnAlerta : Configurar umbral\n[ dias_sin_venta > umbral ]
+
+SinAlerta --> SinUmbral : Quitar umbral
+
+EnAlerta --> SinUmbral : Quitar umbral
+
+@enduml

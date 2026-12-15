@@ -1,0 +1,43 @@
+@startuml
+
+title Ferretería - Secuencia: Detección de producto sin rotación
+
+actor "Dueño" as Usuario
+boundary "Interfaz" as UI
+control "ProductoController" as Controller
+control "ProductoService" as Service
+database "Base de datos" as DB
+
+Usuario -> UI: Consultar productos sin rotación
+UI -> Controller: consultarProductos(fechaCorte)
+Controller -> Service: analizarRotacion(fechaCorte)
+
+Service -> DB: Obtener productos y umbrales
+DB --> Service: Lista de productos
+
+loop Por cada producto
+    Service -> DB: Obtener fecha de última venta
+    DB --> Service: Fecha de última venta
+
+    Service -> Service: Calcular días sin venta
+
+    alt Umbral configurado (no NULL)
+        Service -> Service: Comparar días sin venta con umbral
+
+        alt Días sin venta > umbral
+            Service -> Service: Calcular brecha
+            Service -> Service: Generar alerta
+        else Días sin venta <= umbral
+            Service -> Service: Sin alerta
+        end
+
+    else Umbral NULL
+        Service -> Service: Sin alerta
+    end
+end
+
+Service --> Controller: Resultado del análisis
+Controller --> UI: Lista de productos y alertas
+UI --> Usuario: Mostrar resultados
+
+@enduml

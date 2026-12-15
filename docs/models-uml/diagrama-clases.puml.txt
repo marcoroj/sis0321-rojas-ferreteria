@@ -1,0 +1,51 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Producto {
+    - id: Long
+    - nombre: String
+    - diasMaxSinVenta: Integer
+    - stock: Integer
+    --
+    + calcularDiasSinVenta(fechaCorte: Date): Integer
+    + tieneAlerta(fechaCorte: Date): Boolean
+    + calcularBrecha(fechaCorte: Date): Integer
+}
+
+class Venta {
+    - id: Long
+    - fecha: Date
+    --
+    + registrarVenta(): void
+}
+
+class DetalleVenta {
+    - id: Long
+    - cantidad: Integer
+    - precioUnitario: Decimal
+    --
+    + calcularSubtotal(): Decimal
+}
+
+class Compra {
+    - id: Long
+    - fecha: Date
+    --
+    + registrarCompra(): void
+}
+
+class AlertaRotacion {
+    - id: Long
+    - diasSinVenta: Integer
+    - diasMaxSinVenta: Integer
+    - brecha: Integer
+    - fechaCorte: Date
+    --
+    + generarAlerta(): Boolean
+}
+
+Producto "1" -- "0..*" DetalleVenta : pertenece a
+Venta "1" -- "1..*" DetalleVenta : contiene
+Producto "1" -- "0..*" Compra : registra
+Producto "1" -- "0..*" AlertaRotacion : genera
+@enduml

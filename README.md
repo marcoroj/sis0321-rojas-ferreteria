@@ -18,8 +18,8 @@ El sistema utiliza los registros de productos, ventas y compras para calcular lo
 |---|---|
 | Nombre del proyecto | Ferretería — Sistema de detección de productos sin rotación |
 | Código de asignatura | SIS-0321 |
-| Código del proyecto | P-XX |
-| Estudiante | [Nombre completo del estudiante] |
+| Código del proyecto | P-11 |
+| Estudiante | Marco Rojas |
 | Tipo de proyecto | Sistema backend de análisis de inventario |
 | Caso de negocio | Identificación de productos que superaron el tiempo máximo permitido sin registrar ventas. |
 | Solución propuesta | Calcular los días sin venta de cada producto, compararlos con su umbral y generar alertas cuando se supere dicho límite. |

@@ -1,33 +1,44 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### IntelliJ IDEA ###
-.idea
-*.iws
+# ===================================
+# IntelliJ IDEA
+# ===================================
+.idea/
 *.iml
-*.ipr
 
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
+# ===================================
+# Spring Boot / Maven
+# ===================================
+target/
+*.class
 
-### VS Code ###
+# ===================================
+# Angular / Node.js
+# ===================================
+node_modules/
+dist/
+.angular/
+
+# ===================================
+# VS Code (opcional)
+# ===================================
 .vscode/
+
+# ===================================
+# Respaldos comprimidos
+# ===================================
+*.zip
+
+# ===================================
+# Variables de entorno
+# ===================================
+.env
+.env.*
+
+# ===================================
+# Archivos temporales
+# ===================================
+*.log
+.DS_Store
+Thumbs.db
+
+# Archivo de diagnóstico
+estructura.txt

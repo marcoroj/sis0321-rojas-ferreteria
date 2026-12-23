@@ -1,0 +1,39 @@
+.stack-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-banner {
+  margin-bottom: 0.9rem;
+}
+
+.stock-box {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stock-box > div {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.stock-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.stock-box strong {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+.stock-after {
+  color: var(--success);
+}

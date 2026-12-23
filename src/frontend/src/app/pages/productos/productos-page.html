@@ -1,0 +1,188 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h2>Gestión de productos</h2>
+      <p class="page-subtitle">
+        Maestro <code class="mono">producto(id, nombre, dias_max_sin_venta)</code>. Define el umbral máximo sin ventas o déjalo en <code class="mono">NULL</code>.
+      </p>
+    </div>
+  </div>
+
+  <div class="split-layout">
+    <!-- Formulario crear / editar -->
+    <aside class="card">
+      <div class="card-title">
+        <h3>{{ editandoId() === null ? 'Nuevo producto' : 'Editar producto #' + editandoId() }}</h3>
+      </div>
+
+      @if (errorForm()) {
+        <div class="banner banner-error form-banner" role="alert">
+          {{ errorForm() }}
+        </div>
+      }
+
+      <form class="stack-form" (ngSubmit)="guardar()">
+        <div class="field">
+          <label for="prod-nombre">Nombre del producto</label>
+          <input
+            id="prod-nombre"
+            type="text"
+            name="nombre"
+            maxlength="100"
+            placeholder="Ej. Taladro percutor 650W"
+            [ngModel]="nombre()"
+            (ngModelChange)="nombre.set($event)"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="prod-umbral">Días máx. sin venta (umbral)</label>
+          <input
+            id="prod-umbral"
+            type="number"
+            name="diasMax"
+            min="0"
+            step="1"
+            placeholder="Ej. 60"
+            [disabled]="sinUmbral()"
+            [ngModel]="diasMax()"
+            (ngModelChange)="diasMax.set($event)"
+          />
+          <label class="checkbox-row">
+            <input
+              type="checkbox"
+              name="sinUmbral"
+              [ngModel]="sinUmbral()"
+              (ngModelChange)="onToggleSinUmbral($event)"
+            />
+            Sin umbral (<code class="mono">NULL</code> — nunca genera alerta)
+          </label>
+          <span class="field-hint">
+            La alerta se dispara solo cuando los días sin venta son estrictamente mayores al umbral.
+          </span>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : (editandoId() === null ? 'Crear producto' : 'Guardar cambios') }}
+          </button>
+          @if (editandoId() !== null) {
+            <button type="button" class="btn btn-secondary" (click)="cancelarEdicion()" [disabled]="guardando()">
+              Cancelar
+            </button>
+          }
+        </div>
+      </form>
+    </aside>
+
+    <!-- Catálogo -->
+    <section class="card">
+      <div class="card-title">
+        <h3>Catálogo ({{ productosFiltrados().length }})</h3>
+      </div>
+
+      @if (errorLista()) {
+        <div class="banner banner-error form-banner" role="alert">
+          <span>{{ errorLista() }}</span>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="errorLista.set('')">Cerrar</button>
+        </div>
+      }
+
+      <div class="table-toolbar">
+        <div class="search-box">
+          <input
+            type="search"
+            placeholder="Buscar producto…"
+            [ngModel]="busqueda()"
+            (ngModelChange)="busqueda.set($event)"
+            aria-label="Buscar producto"
+          />
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filtrar por umbral">
+          <button type="button" class="pill" [class.active]="filtroUmbral() === 'TODOS'" (click)="filtroUmbral.set('TODOS')">
+            Todos
+          </button>
+          <button type="button" class="pill" [class.active]="filtroUmbral() === 'CON_UMBRAL'" (click)="filtroUmbral.set('CON_UMBRAL')">
+            Con umbral
+          </button>
+          <button type="button" class="pill" [class.active]="filtroUmbral() === 'SIN_UMBRAL'" (click)="filtroUmbral.set('SIN_UMBRAL')">
+            Sin umbral (NULL)
+          </button>
+        </div>
+      </div>
+
+      @if (productosFiltrados().length > 0) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th class="text-right">Umbral</th>
+                <th class="text-right">Stock</th>
+                <th>Última venta</th>
+                <th>Estado</th>
+                <th class="text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of productosFiltrados(); track p.id) {
+                <tr [class.row-alert]="p.estado === 'ALERTA'" [class.row-editing]="editandoId() === p.id">
+                  <td class="mono muted">{{ p.id }}</td>
+                  <td><strong>{{ p.nombre }}</strong></td>
+                  <td class="text-right num">
+                    @if (p.diasMaxSinVenta !== null) {
+                      {{ p.diasMaxSinVenta }} d
+                    } @else {
+                      <span class="mono muted">NULL</span>
+                    }
+                  </td>
+                  <td class="text-right num" [class.muted]="p.stock === 0">{{ p.stock }} u.</td>
+                  <td class="num muted">{{ p.ultimaVenta ?? 'Nunca' }}</td>
+                  <td>
+                    <span [class]="claseEstado(p)">{{ etiquetaEstado(p) }}</span>
+                  </td>
+                  <td>
+                    <div class="actions-cell">
+                      @if (confirmandoEliminarId() === p.id) {
+                        <button
+                          type="button"
+                          class="btn btn-danger-solid btn-sm"
+                          (click)="confirmarEliminar(p)"
+                          [disabled]="eliminandoId() === p.id"
+                        >
+                          {{ eliminandoId() === p.id ? 'Eliminando…' : 'Confirmar' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                          (click)="cancelarEliminar()"
+                          [disabled]="eliminandoId() === p.id"
+                        >
+                          No
+                        </button>
+                      } @else {
+                        <button type="button" class="btn btn-secondary btn-sm" (click)="editar(p)">
+                          Editar
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm" (click)="pedirConfirmacionEliminar(p.id)">
+                          Eliminar
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <strong>No hay productos para mostrar</strong>
+          Registra un nuevo producto desde el formulario o ajusta el filtro de búsqueda.
+        </div>
+      }
+    </section>
+  </div>
+</section>

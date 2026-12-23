@@ -1,0 +1,160 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h2>Registro de ventas</h2>
+      <p class="page-subtitle">
+        Registra salidas de stock. El backend <strong>rechaza</strong> ventas con cantidad mayor al stock disponible (HTTP 409).
+      </p>
+    </div>
+  </div>
+
+  <div class="split-layout">
+    <aside class="card">
+      <div class="card-title">
+        <h3>Nueva venta</h3>
+      </div>
+
+      @if (errorForm()) {
+        <div class="banner banner-error form-banner" role="alert">
+          <span><strong>Venta rechazada:</strong> {{ errorForm() }}</span>
+        </div>
+      }
+
+      @if (state.productos().length === 0) {
+        <div class="banner banner-info form-banner">
+          <span>Primero debes <a routerLink="/productos">registrar productos</a> y cargar stock en <a routerLink="/compras">compras</a>.</span>
+        </div>
+      }
+
+      <form class="stack-form" (ngSubmit)="registrar()">
+        <div class="field">
+          <label for="venta-prod">Producto</label>
+          <select
+            id="venta-prod"
+            name="productoId"
+            [ngModel]="productoId()"
+            (ngModelChange)="productoId.set($event); errorForm.set('')"
+            required
+          >
+            <option value="">Selecciona un producto…</option>
+            @for (p of state.productosEvaluados(); track p.id) {
+              <option [value]="p.id">
+                {{ p.nombre }} (Stock: {{ p.stock }} u.){{ p.enAlerta ? ' — EN ALERTA' : '' }}
+              </option>
+            }
+          </select>
+        </div>
+
+        @if (productoSeleccionado(); as sel) {
+          <div class="stock-box" [class.is-invalid]="superaStock()">
+            <div>
+              <span class="stock-label">Stock disponible</span>
+              <strong class="num">{{ sel.stock }} u.</strong>
+            </div>
+            <div>
+              <span class="stock-label">Stock restante</span>
+              <strong class="num" [class.stock-danger]="superaStock()">
+                {{ stockRestante() ?? sel.stock }} u.
+              </strong>
+            </div>
+          </div>
+
+          @if (superaStock()) {
+            <div class="banner banner-warning">
+              <span>
+                La cantidad supera el stock disponible ({{ sel.stock }} u.). Al enviar, el servidor rechazará la venta por stock insuficiente.
+              </span>
+            </div>
+          }
+        }
+
+        <div class="field">
+          <label for="venta-cant">Cantidad</label>
+          <input
+            id="venta-cant"
+            type="number"
+            name="cantidad"
+            min="1"
+            step="1"
+            [ngModel]="cantidad()"
+            (ngModelChange)="cantidad.set($event)"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="venta-fecha">Fecha de venta</label>
+          <input
+            id="venta-fecha"
+            type="date"
+            name="fecha"
+            [ngModel]="fecha()"
+            (ngModelChange)="fecha.set($event)"
+            required
+          />
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="btn"
+            [class.btn-primary]="!superaStock()"
+            [class.btn-danger]="superaStock()"
+            [disabled]="guardando() || state.productos().length === 0"
+          >
+            {{ guardando() ? 'Validando…' : (superaStock() ? 'Intentar registrar venta' : 'Registrar venta') }}
+          </button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="card">
+      <div class="card-title">
+        <h3>Historial de ventas ({{ ventasFiltradas().length }})</h3>
+        <span class="badge badge-neutral num">Total: {{ totalUnidadesVendidas() }} u.</span>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="search-box">
+          <input
+            type="search"
+            placeholder="Filtrar por producto, ID o fecha…"
+            [ngModel]="busqueda()"
+            (ngModelChange)="busqueda.set($event)"
+            aria-label="Filtrar ventas"
+          />
+        </div>
+      </div>
+
+      @if (ventasFiltradas().length > 0) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th class="text-right">Cantidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (v of ventasFiltradas(); track v.id) {
+                <tr>
+                  <td class="mono muted">{{ v.id }}</td>
+                  <td class="num">{{ v.fecha }}</td>
+                  <td><strong>{{ v.producto.nombre }}</strong></td>
+                  <td class="text-right num"><span class="badge badge-neutral">−{{ v.cantidad }} u.</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <strong>Sin ventas registradas</strong>
+          Las ventas actualizan la última fecha de rotación de cada producto.
+        </div>
+      }
+    </section>
+  </div>
+</section>

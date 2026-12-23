@@ -1,0 +1,277 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h2>Panel de alertas y rotación</h2>
+      <p class="page-subtitle">
+        Identifica los productos que superaron su tiempo máximo sin venderse respecto a la fecha de corte.
+      </p>
+    </div>
+
+    <form class="corte-form" (ngSubmit)="consultar()">
+      <div class="field">
+        <label for="fechaCorte">Fecha de corte</label>
+        <input
+          id="fechaCorte"
+          type="date"
+          name="fechaCorte"
+          [ngModel]="fechaInput()"
+          (ngModelChange)="fechaInput.set($event)"
+          required
+        />
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="state.cargando()">
+        {{ state.cargando() ? 'Consultando…' : 'Consultar' }}
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="usarHoy()" [disabled]="state.cargando()">
+        Hoy
+      </button>
+    </form>
+  </div>
+
+  <!-- Resumen KPI (datos autoritativos de GET /api/alertas) -->
+  <div class="kpi-grid">
+    <article
+      class="kpi-card"
+      [class.is-danger]="(state.resumenAlertas()?.productosEnAlerta ?? 0) > 0"
+      [class.is-success]="state.resumenAlertas() && state.resumenAlertas()!.productosEnAlerta === 0"
+    >
+      <span class="kpi-label">Productos en alerta</span>
+      <strong class="kpi-value num">
+        {{ state.resumenAlertas()?.productosEnAlerta ?? '—' }}
+      </strong>
+      <span class="kpi-meta">
+        Corte: {{ state.fechaCorte() }}
+      </span>
+    </article>
+
+    <article
+      class="kpi-card"
+      [class.is-danger]="(state.resumenAlertas()?.brechaTotal ?? 0) > 0"
+    >
+      <span class="kpi-label">Brecha total</span>
+      <strong class="kpi-value num">
+        {{ state.resumenAlertas() ? state.resumenAlertas()!.brechaTotal + ' d' : '—' }}
+      </strong>
+      <span class="kpi-meta">Suma de exceso sobre umbral</span>
+    </article>
+
+    <article class="kpi-card">
+      <span class="kpi-label">Productos registrados</span>
+      <strong class="kpi-value num">{{ state.conteoPorEstado().total }}</strong>
+      <span class="kpi-meta">
+        {{ state.conteoPorEstado().conUmbral }} con umbral · {{ state.conteoPorEstado().sinUmbral }} NULL
+      </span>
+    </article>
+
+    <article class="kpi-card is-warning">
+      <span class="kpi-label">Stock total</span>
+      <strong class="kpi-value num">{{ state.totalStock() }} u.</strong>
+      <span class="kpi-meta">Compras − ventas registradas</span>
+    </article>
+  </div>
+
+  <!-- Tabla de alertas activas (directo de /api/alertas) -->
+  <section class="card">
+    <div class="card-title">
+      <h3>Alertas por exceso (<code class="mono">dias_sin_venta &gt; dias_max_sin_venta</code>)</h3>
+      @if (state.resumenAlertas(); as r) {
+        <span class="badge" [class.badge-danger]="r.productosEnAlerta > 0" [class.badge-success]="r.productosEnAlerta === 0">
+          {{ r.productosEnAlerta }} {{ r.productosEnAlerta === 1 ? 'alerta' : 'alertas' }} · brecha total {{ r.brechaTotal }} días
+        </span>
+      }
+    </div>
+
+    @if (alertasDetalladas().length > 0) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Última venta</th>
+              <th class="text-right">Días sin venta</th>
+              <th class="text-right">Umbral</th>
+              <th class="text-right">Brecha</th>
+              <th class="text-right">Stock</th>
+              <th>Decisión</th>
+              <th class="text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (a of alertasDetalladas(); track a.productoId) {
+              <tr class="row-alert">
+                <td>
+                  <strong>{{ a.nombre }}</strong>
+                  <span class="id-tag mono">#{{ a.productoId }}</span>
+                </td>
+                <td class="num muted">{{ a.detalle?.ultimaVenta ?? '—' }}</td>
+                <td class="text-right num"><strong>{{ a.diasSinVenta }} d</strong></td>
+                <td class="text-right num">
+                  {{ a.detalle?.diasMaxSinVenta !== null && a.detalle?.diasMaxSinVenta !== undefined ? a.detalle!.diasMaxSinVenta + ' d' : '—' }}
+                </td>
+                <td class="text-right">
+                  <span class="badge badge-danger num">+{{ a.brecha }} días</span>
+                </td>
+                <td class="text-right num">
+                  @if (a.detalle; as d) {
+                    <span [class.stock-zero]="d.stock === 0">{{ d.stock }} u.</span>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>
+                  <span class="decision-text">
+                    {{ (a.detalle?.stock ?? 0) > 0 ? 'Liquidar / dejar de comprar' : 'Dejar de comprar' }}
+                  </span>
+                </td>
+                <td class="text-right">
+                  @if ((a.detalle?.stock ?? 0) > 0) {
+                    <a
+                      class="btn btn-primary btn-sm"
+                      routerLink="/ventas"
+                      [queryParams]="{ productoId: a.productoId }"
+                    >
+                      Liquidar
+                    </a>
+                  } @else {
+                    <a
+                      class="btn btn-secondary btn-sm"
+                      routerLink="/productos"
+                    >
+                      Ver
+                    </a>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <strong>Ningún producto está en alerta al {{ state.fechaCorte() }}.</strong>
+        No hay productos con <code class="mono">dias_sin_venta &gt; dias_max_sin_venta</code> en esta fecha de corte.
+      </div>
+    }
+  </section>
+
+  <!-- Evaluación completa de todos los productos -->
+  <section class="card">
+    <div class="card-title">
+      <h3>Evaluación completa por producto</h3>
+      <span class="muted" style="font-size: 0.85rem;">
+        Igualdad (= umbral) y <code class="mono">NULL</code> no generan alerta
+      </span>
+    </div>
+
+    <div class="table-toolbar">
+      <div class="search-box">
+        <input
+          type="search"
+          placeholder="Buscar por nombre o ID…"
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+          aria-label="Buscar producto"
+        />
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="Filtrar por estado">
+        <button type="button" class="pill" [class.active]="filtro() === 'TODOS'" (click)="cambiarFiltro('TODOS')">
+          Todos ({{ state.conteoPorEstado().total }})
+        </button>
+        <button type="button" class="pill" [class.active]="filtro() === 'ALERTA'" (click)="cambiarFiltro('ALERTA')">
+          Alerta ({{ state.conteoPorEstado().alerta }})
+        </button>
+        <button type="button" class="pill" [class.active]="filtro() === 'IGUALDAD'" (click)="cambiarFiltro('IGUALDAD')">
+          Igualdad ({{ state.conteoPorEstado().igualdad }})
+        </button>
+        <button type="button" class="pill" [class.active]="filtro() === 'NORMAL'" (click)="cambiarFiltro('NORMAL')">
+          Al día ({{ state.conteoPorEstado().normal }})
+        </button>
+        <button type="button" class="pill" [class.active]="filtro() === 'SIN_UMBRAL'" (click)="cambiarFiltro('SIN_UMBRAL')">
+          Sin umbral ({{ state.conteoPorEstado().sinUmbral }})
+        </button>
+        <button type="button" class="pill" [class.active]="filtro() === 'SIN_VENTAS'" (click)="cambiarFiltro('SIN_VENTAS')">
+          Sin ventas ({{ state.conteoPorEstado().sinVentas }})
+        </button>
+      </div>
+    </div>
+
+    @if (productosFiltrados().length > 0) {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Producto</th>
+              <th>Última venta</th>
+              <th class="text-right">Días sin venta</th>
+              <th class="text-right">Umbral</th>
+              <th>Avance vs. umbral</th>
+              <th>Estado</th>
+              <th class="text-right">Brecha</th>
+              <th class="text-right">Stock</th>
+              <th>Sugerencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of productosFiltrados(); track p.id) {
+              <tr [class.row-alert]="p.estado === 'ALERTA'">
+                <td class="mono muted">{{ p.id }}</td>
+                <td><strong>{{ p.nombre }}</strong></td>
+                <td class="num muted">{{ p.ultimaVenta ?? 'Nunca' }}</td>
+                <td class="text-right num">{{ p.diasSinVenta !== null ? p.diasSinVenta + ' d' : '—' }}</td>
+                <td class="text-right num">
+                  @if (p.diasMaxSinVenta !== null) {
+                    {{ p.diasMaxSinVenta }} d
+                  } @else {
+                    <span class="mono muted">NULL</span>
+                  }
+                </td>
+                <td class="bar-cell">
+                  @if (p.diasMaxSinVenta !== null && p.diasSinVenta !== null) {
+                    <div class="meter" [title]="p.diasSinVenta + ' / ' + p.diasMaxSinVenta + ' días'">
+                      <div
+                        class="meter-fill"
+                        [class.is-alert]="p.estado === 'ALERTA'"
+                        [class.is-equal]="p.estado === 'IGUALDAD'"
+                        [class.is-ok]="p.estado === 'NORMAL'"
+                        [style.width.%]="porcentajeBarra(p)"
+                      ></div>
+                    </div>
+                  } @else {
+                    <span class="muted" style="font-size: 0.8rem;">No aplica</span>
+                  }
+                </td>
+                <td>
+                  <span [class]="claseEstado(p.estado)">{{ etiquetaEstado(p.estado) }}</span>
+                </td>
+                <td class="text-right num">
+                  @if (p.brecha !== null) {
+                    <strong class="brecha-num">+{{ p.brecha }} d</strong>
+                  } @else {
+                    <span class="muted">—</span>
+                  }
+                </td>
+                <td class="text-right num" [class.stock-zero]="p.stock === 0">{{ p.stock }} u.</td>
+                <td class="muted" style="font-size: 0.86rem;">{{ accionSugerida(p) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-state">
+        <strong>Sin resultados</strong>
+        No hay productos que coincidan con el filtro seleccionado.
+      </div>
+    }
+
+    <div class="rules-strip">
+      <span><strong>Alerta:</strong> <code class="mono">dias_sin_venta &gt; umbral</code></span>
+      <span><strong>Brecha:</strong> <code class="mono">dias_sin_venta − umbral</code></span>
+      <span><strong>Igualdad:</strong> sin alerta</span>
+      <span><strong>Umbral NULL:</strong> sin alerta</span>
+      <span><strong>Sin ventas ≤ corte:</strong> sin alerta</span>
+    </div>
+  </section>
+</section>

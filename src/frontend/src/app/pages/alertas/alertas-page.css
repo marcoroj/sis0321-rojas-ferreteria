@@ -1,0 +1,74 @@
+.corte-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.corte-form .field {
+  min-width: 10.5rem;
+}
+
+.id-tag {
+  margin-left: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.decision-text {
+  font-size: 0.88rem;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.stock-zero {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.bar-cell {
+  min-width: 7.5rem;
+}
+
+.meter {
+  width: 100%;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.meter-fill.is-alert {
+  background: #c53030;
+}
+
+.meter-fill.is-equal {
+  background: var(--yellow-dark);
+}
+
+.meter-fill.is-ok {
+  background: #2f855a;
+}
+
+.brecha-num {
+  color: var(--danger);
+}
+
+.rules-strip {
+  margin-top: 0.9rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}

@@ -1,0 +1,153 @@
+<section class="page">
+  <div class="page-header">
+    <div>
+      <h2>Registro de compras</h2>
+      <p class="page-subtitle">
+        Cada compra incrementa el stock disponible del producto (<code class="mono">stock = compras − ventas</code>).
+      </p>
+    </div>
+  </div>
+
+  <div class="split-layout">
+    <aside class="card">
+      <div class="card-title">
+        <h3>Nueva compra</h3>
+      </div>
+
+      @if (errorForm()) {
+        <div class="banner banner-error form-banner" role="alert">
+          {{ errorForm() }}
+        </div>
+      }
+
+      @if (state.productos().length === 0) {
+        <div class="banner banner-info form-banner">
+          <span>Primero debes <a routerLink="/productos">registrar productos</a> para poder cargar compras.</span>
+        </div>
+      }
+
+      <form class="stack-form" (ngSubmit)="registrar()">
+        <div class="field">
+          <label for="compra-prod">Producto</label>
+          <select
+            id="compra-prod"
+            name="productoId"
+            [ngModel]="productoId()"
+            (ngModelChange)="productoId.set($event)"
+            required
+          >
+            <option value="">Selecciona un producto…</option>
+            @for (p of state.productosEvaluados(); track p.id) {
+              <option [value]="p.id">
+                {{ p.nombre }} (Stock: {{ p.stock }} u.){{ p.enAlerta ? ' — EN ALERTA' : '' }}
+              </option>
+            }
+          </select>
+        </div>
+
+        @if (productoSeleccionado(); as sel) {
+          @if (sel.enAlerta) {
+            <div class="banner banner-warning">
+              <span>
+                <strong>Atención:</strong> "{{ sel.nombre }}" está en <strong>alerta sin rotación</strong>
+                ({{ sel.diasSinVenta }} d sin venta, brecha +{{ sel.brecha }} d). Evalúa si conviene dejar de comprarlo.
+              </span>
+            </div>
+          }
+
+          <div class="stock-box">
+            <div>
+              <span class="stock-label">Stock actual</span>
+              <strong class="num">{{ sel.stock }} u.</strong>
+            </div>
+            <div>
+              <span class="stock-label">Stock luego</span>
+              <strong class="num stock-after">{{ stockProyectado() ?? sel.stock }} u.</strong>
+            </div>
+          </div>
+        }
+
+        <div class="field">
+          <label for="compra-cant">Cantidad</label>
+          <input
+            id="compra-cant"
+            type="number"
+            name="cantidad"
+            min="1"
+            step="1"
+            [ngModel]="cantidad()"
+            (ngModelChange)="cantidad.set($event)"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="compra-fecha">Fecha de compra</label>
+          <input
+            id="compra-fecha"
+            type="date"
+            name="fecha"
+            [ngModel]="fecha()"
+            (ngModelChange)="fecha.set($event)"
+            required
+          />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="guardando() || state.productos().length === 0">
+            {{ guardando() ? 'Registrando…' : 'Registrar compra' }}
+          </button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="card">
+      <div class="card-title">
+        <h3>Historial de compras ({{ comprasFiltradas().length }})</h3>
+        <span class="badge badge-neutral num">Total: {{ totalUnidadesCompradas() }} u.</span>
+      </div>
+
+      <div class="table-toolbar">
+        <div class="search-box">
+          <input
+            type="search"
+            placeholder="Filtrar por producto, ID o fecha…"
+            [ngModel]="busqueda()"
+            (ngModelChange)="busqueda.set($event)"
+            aria-label="Filtrar compras"
+          />
+        </div>
+      </div>
+
+      @if (comprasFiltradas().length > 0) {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Producto</th>
+                <th class="text-right">Cantidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of comprasFiltradas(); track c.id) {
+                <tr>
+                  <td class="mono muted">{{ c.id }}</td>
+                  <td class="num">{{ c.fecha }}</td>
+                  <td><strong>{{ c.producto.nombre }}</strong></td>
+                  <td class="text-right num"><span class="badge badge-success">+{{ c.cantidad }} u.</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="empty-state">
+          <strong>Sin compras registradas</strong>
+          Registra la primera compra desde el formulario para sumar inventario.
+        </div>
+      }
+    </section>
+  </div>
+</section>

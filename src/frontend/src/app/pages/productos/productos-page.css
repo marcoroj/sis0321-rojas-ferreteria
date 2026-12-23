@@ -1,0 +1,12 @@
+.stack-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.form-banner {
+  margin-bottom: 0.9rem;
+}
+
+tbody tr.row-editing {
+  background: var(--navy-soft);
+}

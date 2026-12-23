@@ -1,0 +1,60 @@
+@startuml
+
+title Ferretería - Diagrama de Objetos
+skinparam objectAttributeIconSize 0
+
+object "P1:Producto" as P1 {
+    id = 1
+    nombre = "Producto P1"
+    diasMaxSinVenta = 60
+}
+
+object "P2:Producto" as P2 {
+    id = 2
+    nombre = "Producto P2"
+    diasMaxSinVenta = 60
+}
+
+object "P3:Producto" as P3 {
+    id = 3
+    nombre = "Producto P3"
+    diasMaxSinVenta = NULL
+}
+
+object "Venta P1:Venta" as V1 {
+    fecha = fechaCorte - 95 días
+}
+
+object "Venta P2:Venta" as V2 {
+    fecha = fechaCorte - 60 días
+}
+
+object "Venta P3:Venta" as V3 {
+    fecha = fechaCorte - 150 días
+}
+
+P1 -- V1
+P2 -- V2
+P3 -- V3
+
+note right of P1
+  Días sin venta: 95
+  Umbral: 60
+  Brecha: 35
+  Estado: ALERTA
+end note
+
+note right of P2
+  Días sin venta: 60
+  Umbral: 60
+  Brecha: 0
+  Estado: SIN ALERTA
+end note
+
+note right of P3
+  Días sin venta: 150
+  Umbral: NULL
+  Estado: SIN ALERTA
+end note
+
+@enduml

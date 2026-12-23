@@ -1,0 +1,51 @@
+@startuml
+
+title Ferretería - Actividades: Análisis de productos sin rotación
+
+|Dueño|
+start
+:Solicitar análisis de\nproductos sin rotación;
+
+|Sistema|
+:Establecer fecha de corte;
+:Obtener lista de productos;
+
+while (¿Hay productos pendientes de analizar?) is (Sí)
+
+    :Seleccionar siguiente producto;
+    :Obtener fecha de última venta;
+
+    :Calcular días sin venta;
+
+    if (¿Tiene umbral configurado?) then (Sí)
+
+        :Obtener días máximos sin venta;
+
+        if (¿Días sin venta > umbral?) then (Sí)
+
+            :Calcular brecha;
+            :Marcar producto en alerta;
+
+        else (No)
+
+            :Marcar producto sin alerta;
+
+        endif
+
+    else (No)
+
+        :Marcar producto sin alerta;
+
+    endif
+
+endwhile (No)
+
+:Generar resumen de resultados;
+
+|Dueño|
+:Visualizar productos en alerta;
+:Identificar productos que debe\nliquidar o dejar de comprar;
+
+stop
+
+@enduml

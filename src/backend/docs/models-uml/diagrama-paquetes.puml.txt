@@ -1,0 +1,128 @@
+@startuml
+
+title Ferretería - Clean Architecture (Java Spring Boot + PostgreSQL)
+
+skinparam packageStyle rectangle
+
+package "Presentation" {
+
+    package "Controllers" {
+        class ProductoController
+        class VentaController
+        class CompraController
+    }
+
+    package "DTOs" {
+        class ProductoRequest
+        class ProductoResponse
+        class VentaRequest
+        class CompraRequest
+    }
+}
+
+package "Application" {
+
+    package "UseCases" {
+        class AnalizarRotacionUseCase
+        class RegistrarVentaUseCase
+        class RegistrarCompraUseCase
+    }
+
+    package "Ports" {
+        interface ProductoRepository
+        interface VentaRepository
+        interface CompraRepository
+    }
+
+    package "Services" {
+        class AnalisisRotacionService
+    }
+}
+
+package "Domain" {
+
+    package "Entities" {
+        class Producto
+        class Venta
+        class Compra
+    }
+
+    package "ValueObjects" {
+        class ResultadoRotacion
+    }
+
+    package "Exceptions" {
+        class StockInsuficienteException
+    }
+}
+
+package "Infrastructure" {
+
+    package "Persistence" {
+        class FerreteriaJpaRepository
+        class VentaJpaRepository
+        class CompraJpaRepository
+    }
+
+    package "Adapters" {
+        class ProductoRepositoryAdapter
+        class VentaRepositoryAdapter
+        class CompraRepositoryAdapter
+    }
+
+    package "Entities" {
+        class ProductoEntity
+        class VentaEntity
+        class CompraEntity
+    }
+
+    package "Mappers" {
+        class ProductoMapper
+        class VentaMapper
+    }
+
+    package "Configuration" {
+        class JpaConfiguration
+    }
+}
+
+' Presentation -> Application
+ProductoController ..> AnalizarRotacionUseCase
+VentaController ..> RegistrarVentaUseCase
+CompraController ..> RegistrarCompraUseCase
+
+' Application -> Domain
+AnalizarRotacionUseCase ..> Producto
+AnalizarRotacionUseCase ..> ResultadoRotacion
+AnalizarRotacionUseCase ..> ProductoRepository
+AnalizarRotacionUseCase ..> VentaRepository
+
+RegistrarVentaUseCase ..> VentaRepository
+RegistrarVentaUseCase ..> ProductoRepository
+RegistrarVentaUseCase ..> StockInsuficienteException
+
+RegistrarCompraUseCase ..> CompraRepository
+
+AnalisisRotacionService ..> Producto
+AnalisisRotacionService ..> ResultadoRotacion
+
+' Infrastructure implements Application ports
+ProductoRepositoryAdapter ..|> ProductoRepository
+VentaRepositoryAdapter ..|> VentaRepository
+CompraRepositoryAdapter ..|> CompraRepository
+
+' Infrastructure persistence
+ProductoRepositoryAdapter --> FerreteriaJpaRepository
+VentaRepositoryAdapter --> VentaJpaRepository
+CompraRepositoryAdapter --> CompraJpaRepository
+
+ProductoRepositoryAdapter ..> ProductoEntity
+VentaRepositoryAdapter ..> VentaEntity
+CompraRepositoryAdapter ..> CompraEntity
+
+ProductoMapper ..> Producto
+ProductoMapper ..> ProductoEntity
+
+JpaConfiguration ..> FerreteriaJpaRepository
+
+@enduml

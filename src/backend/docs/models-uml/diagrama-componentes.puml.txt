@@ -1,0 +1,59 @@
+@startuml
+
+title Ferretería - Diagrama de Componentes
+
+skinparam componentStyle rectangle
+
+actor "Dueño / Administrador" as Usuario
+actor Vendedor
+
+package "Sistema de Ferretería" {
+
+    component "Interfaz de Usuario" as UI
+
+    package "Capa de Presentación" {
+        component "ProductoController" as PC
+        component "VentaController" as VC
+        component "CompraController" as CC
+    }
+
+    package "Capa de Negocio" {
+        component "ProductoService" as PS
+        component "VentaService" as VS
+        component "CompraService" as CS
+        component "AnalisisRotacionService" as ARS
+    }
+
+    package "Capa de Acceso a Datos" {
+        component "ProductoRepository" as PR
+        component "VentaRepository" as VR
+        component "CompraRepository" as CR
+    }
+
+    database "Base de datos\nRelacional" as DB
+}
+
+Usuario --> UI
+Vendedor --> UI
+
+UI --> PC
+UI --> VC
+UI --> CC
+
+PC --> PS
+VC --> VS
+CC --> CS
+
+PS --> PR
+VS --> VR
+CS --> CR
+
+ARS --> PR
+ARS --> VR
+ARS --> PS
+
+PR --> DB
+VR --> DB
+CR --> DB
+
+@enduml

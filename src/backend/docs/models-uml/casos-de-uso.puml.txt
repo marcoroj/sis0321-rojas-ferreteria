@@ -1,0 +1,43 @@
+@startuml
+left to right direction
+
+actor "Dueño / Administrador" as Admin
+actor Vendedor
+
+rectangle "Sistema de Gestión de Productos sin Rotación" {
+
+    usecase "Consultar productos\nsin rotación" as UC1
+    usecase "Visualizar productos\nen alerta" as UC2
+    usecase "Consultar detalle\ndel producto" as UC3
+    usecase "Visualizar brecha\nde días" as UC4
+    usecase "Generar resumen\nde productos en alerta" as UC5
+
+    usecase "Gestionar productos" as UC6
+    usecase "Configurar días máximos\nsin venta" as UC7
+
+    usecase "Registrar venta" as UC8
+    usecase "Validar stock\ndisponible" as UC9
+    usecase "Registrar compra" as UC10
+
+    usecase "Calcular días desde\nla última venta" as UC11
+    usecase "Comparar días sin venta\ncon el umbral" as UC12
+    usecase "Calcular brecha" as UC13
+}
+
+Admin --> UC1
+Admin --> UC2
+Admin --> UC3
+Admin --> UC5
+Admin --> UC6
+Admin --> UC7
+
+Vendedor --> UC8
+Vendedor --> UC10
+
+UC1 ..> UC11 : <<include>>
+UC1 ..> UC12 : <<include>>
+UC2 ..> UC1 : <<extend>>
+UC3 ..> UC13 : <<include>>
+UC8 ..> UC9 : <<include>>
+
+@enduml

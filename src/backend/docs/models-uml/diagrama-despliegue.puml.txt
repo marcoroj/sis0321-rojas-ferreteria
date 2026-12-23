@@ -1,0 +1,63 @@
+@startuml
+
+title Ferretería - Despliegue (Java Spring Boot + PostgreSQL 18.7)
+
+skinparam componentStyle rectangle
+
+node "Equipo del usuario" as Client {
+    artifact "Navegador Web / Postman" as Browser
+}
+
+node "Servidor / Host Docker" as Server {
+
+    node "Docker Engine" as Docker {
+
+        node "Contenedor API\nJava 21 + Spring Boot" as API {
+            artifact "Spring Boot REST API" as App
+            artifact "ferreteria-api.jar" as JAR
+        }
+
+        database "Contenedor PostgreSQL\n18.7" as DB {
+            artifact "Base de datos:\nferreteria_db" as Database
+        }
+    }
+
+    folder "Volumen persistente Docker" as Volume {
+        artifact "postgres_data" as Data
+    }
+
+    artifact "docker-compose.yml" as Compose
+}
+
+Browser --> API : HTTP / HTTPS\nPuerto 8080
+
+API --> DB : JDBC / PostgreSQL\nPuerto 5432
+
+DB --> Volume : Persistencia de datos
+
+Compose ..> Docker : Orquesta contenedores
+
+note right of API
+  Runtime:
+  Java 21 LTS
+
+  Framework:
+  Spring Boot 4
+
+  Aplicación:
+  ferreteria-api.jar
+
+  Persistencia:
+  Spring Data JPA
+  Hibernate
+end note
+
+note right of DB
+  Imagen:
+  postgres:18.7
+
+  Base de datos:
+  ferreteria_db
+end note
+
+@enduml
